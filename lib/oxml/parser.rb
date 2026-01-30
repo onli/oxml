@@ -19,6 +19,7 @@ module OXML
       @delete_namespace_attributes = options.fetch(:delete_namespace_attributes, false)
       @advanced_typecasting = options.fetch(:advanced_typecasting, false)
       @skip_soap_elements = options.fetch(:skip_soap_elements, false)
+      @symbolize_keys = options.fetch(:symbolize_keys, true)
     end
 
     def to_h
@@ -46,11 +47,13 @@ module OXML
       @arr.push(@memo)
 
       if @strip_namespaces && name.start_with?('@')
-        @name = name.to_sym
+        @name = @symbolize_keys ? name.to_sym : name
       elsif @strip_namespaces
-        @name = @map[name] ||= Utils.snakecase(name).split(':').last.to_sym
+        processed_name = Utils.snakecase(name).split(':').last
+        @name = @map[name] ||= (@symbolize_keys ? processed_name.to_sym : processed_name)
       else
-        @name = @map[name] ||= Utils.snakecase(name).to_sym
+        processed_name = Utils.snakecase(name)
+        @name = @map[name] ||= (@symbolize_keys ? processed_name.to_sym : processed_name)
       end
 
       @memo = {}
